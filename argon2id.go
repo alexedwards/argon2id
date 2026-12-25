@@ -181,7 +181,7 @@ func DecodeHash(hash string) (params *Params, salt, key []byte, err error) {
 	}
 
 	var i int
-	if i = bytes.IndexByte(rest, '$'); i == -1 {
+	if i = bytes.IndexByte(rest, '$'); i == -1 || i == len(rest)-1 {
 		return nil, nil, nil, ErrInvalidHash
 	}
 

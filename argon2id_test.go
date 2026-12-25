@@ -244,3 +244,36 @@ func TestVariant(t *testing.T) {
 		t.Fatalf("expected error %s", ErrIncompatibleVariant)
 	}
 }
+
+func TestEmptyKey(t *testing.T) {
+	hashes := []string{
+		"$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$",
+		"$argon2id$v=19$m=8,t=1,p=1$$",
+	}
+
+	for _, hash := range hashes {
+		_, _, _, err := DecodeHash(hash)
+		if err != ErrInvalidHash {
+			t.Errorf("DecodeHash(%q): expected error %v, got %v", hash, ErrInvalidHash, err)
+		}
+
+		match, params, err := CheckHash("pa$$word", hash)
+		if err != ErrInvalidHash {
+			t.Errorf("CheckHash(%q): expected error %v, got %v", hash, ErrInvalidHash, err)
+		}
+		if match {
+			t.Errorf("CheckHash(%q): expected match to be false", hash)
+		}
+		if params != nil {
+			t.Errorf("CheckHash(%q): expected params to be nil, got %#v", hash, params)
+		}
+
+		match, err = ComparePasswordAndHash("pa$$word", hash)
+		if err != ErrInvalidHash {
+			t.Errorf("ComparePasswordAndHash(%q): expected error %v, got %v", hash, ErrInvalidHash, err)
+		}
+		if match {
+			t.Errorf("ComparePasswordAndHash(%q): expected match to be false", hash)
+		}
+	}
+}
